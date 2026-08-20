@@ -5,11 +5,30 @@ require('dotenv').config();
 
 const app = express();
 
-// Middleware
-app.use(cors());
+// Allowed Origins List (Trailing slash '/' remove kar diya hai)
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://zayn-peach.vercel.app' // Fixed: Slashes remove kar diye hain
+];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    methods: ['GET', 'POST'],
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 
-// ROOT ROUTE (Browser par "Cannot GET /" ko fix karne ke liye)
+// ROOT ROUTE
 app.get('/', (req, res) => {
   res.send('Server is running successfully!');
 });
@@ -55,7 +74,7 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-// Vercel deployment ke liye export aur local listen
+// Vercel deployment export
 if (process.env.NODE_ENV !== 'production') {
   const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => {
