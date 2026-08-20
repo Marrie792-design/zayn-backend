@@ -9,12 +9,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Transporter configuration (GMAIL / SMTP)
+// ROOT ROUTE (Browser par "Cannot GET /" ko fix karne ke liye)
+app.get('/', (req, res) => {
+  res.send('Server is running successfully!');
+});
+
+// Transporter configuration
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.EMAIL_USER, // Aapka Gmail address
-    pass: process.env.EMAIL_PASS, // App Password (Normal password nahi)
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
   },
 });
 
@@ -28,7 +33,7 @@ app.post('/api/contact', async (req, res) => {
 
   const mailOptions = {
     from: process.env.EMAIL_USER,
-    to: process.env.EMAIL_USER, // Info isi email par aayegi
+    to: process.env.EMAIL_USER,
     replyTo: email,
     subject: `New Project Inquiry from ${name}`,
     html: `
@@ -50,7 +55,12 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Vercel deployment ke liye export aur local listen
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;
