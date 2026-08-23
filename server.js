@@ -5,23 +5,25 @@ require('dotenv').config();
 
 const app = express();
 
-// Allowed Origins List (Trailing slash '/' remove kar diya hai)
-const allowedOrigins = [
-  'http://localhost:5173',
-  'https://zayn-peach.vercel.app' // Fixed: Slashes remove kar diye hain
-];
-
+// Dynamic CORS Check (Localhost + All Vercel Domains)
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1) {
+
+      // Check if origin is localhost or ends with .vercel.app
+      if (
+        origin.startsWith('http://localhost') ||
+        origin.endsWith('.vercel.app')
+      ) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));
       }
     },
-    methods: ['GET', 'POST'],
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
   })
 );
